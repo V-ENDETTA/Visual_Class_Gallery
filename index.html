@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+
+    video#bgVideo {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+      opacity: 0.85;
+    }
+
+    .kecil { max-width: 24rem; }
+    .besar { max-width: 56rem; max-height: 90vh; }
+    .transisi { transition: all 0.4s ease; }
+  </style>
+</head>
+
+<body class="flex justify-center items-center min-h-screen">
+
+  <!-- BACKGROUND -->
+  <video id="bgVideo" autoplay muted loop playsinline>
+    <source src="ts2.mp4" type="video/mp4" />
+  </video>
+
+  <audio id="musikGaleri" src="L2.mpeg" preload="auto" loop></audio>
+
+  <!-- HOME CARD -->
+  <div id="kartu"
+    class="bg-white bg-opacity-90 border-4 border-rose-100 shadow-lg shadow-pink-400
+           rounded-xl px-10 py-8 text-center w-full max-w-sm">
+
+    <h1 class="text-3xl font-bold text-rose-900">Virtual Class Gallery</h1>
+ 
+    <div class="flex justify-center gap-2 mt-2">
+      <h2 class="font-bold text-2xl">CLASS 24-01</h2>
+    </div>
+
+    <div class="flex flex-col sm:flex-row justify-center gap-4 mt-6">
+      <button onclick="tampilkanPict()"
+        class="p-2 bg-rose-600 text-white rounded hover:bg-rose-900">
+        View photos
+      </button>
+
+      <button onclick="tampilkanGroup()"
+        class="p-2 bg-rose-500 text-white rounded hover:bg-rose-800">
+        Group photos
+      </button>
+
+      <button onclick="tampilkanVideo()"
+        class="p-2 bg-rose-600 text-white rounded hover:bg-rose-900">
+        View video
+      </button>
+    </div>
+  </div>
+
+  <!-- HALAMAN FOTO INDIVIDU -->
+  <div id="halamanPict"
+    class="hidden kecil besar transisi bg-white bg-opacity-90 border-4 border-pink-100
+           shadow-lg shadow-pink-400 rounded-xl p-6 m-8 w-full overflow-y-auto">
+
+    <h1 class="text-3xl font-bold text-center mb-6 text-rose-900">
+      Member of Class 24-01
+    </h1>
+
+    <div id="galeriFoto"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6"></div>
+
+    <div class="text-center mt-8">
+      <button onclick="tampilkanKartu()"
+        class="p-2 bg-neutral-900 text-white rounded hover:bg-neutral-800">
+        Back to Home
+      </button>
+    </div>
+  </div>
+
+  <!-- HALAMAN FOTO BARENGAN -->
+  <div id="halamanGroup"
+    class="hidden kecil besar transisi bg-white bg-opacity-90 border-4 border-pink-100
+           shadow-lg shadow-pink-400 rounded-xl p-6 m-8 w-full overflow-y-auto">
+
+    <h1 class="text-3xl font-bold text-center mb-6 text-rose-900">
+      Class Memory Photos
+    </h1>
+
+    <div id="galeriGroup"
+      class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+
+    <div class="text-center mt-8">
+      <button onclick="tampilkanKartu()"
+        class="p-2 bg-neutral-900 text-white rounded hover:bg-neutral-800">
+        Back to Home
+      </button>
+    </div>
+  </div>
+
+  <!-- HALAMAN VIDEO -->
+  <div id="halamanVideo"
+    class="hidden kecil besar transisi bg-white bg-opacity-90 border-4 border-pink-100
+           shadow-lg shadow-pink-400 rounded-xl p-6 m-8 w-full
+           flex flex-col items-center overflow-y-auto">
+
+    <h1 class="text-3xl font-bold mb-6 text-rose-900">
+      Class Memory Video
+    </h1>
+
+    <video id="videoPlayer" controls
+      class="w-full max-w-3xl border rounded-lg">
+      <source src="v1.mp4" type="video/mp4">
+    </video>
+
+    <div class="text-center mt-6">
+      <button onclick="tampilkanKartu()"
+        class="p-2 bg-neutral-900 text-white rounded hover:bg-neutral-800">
+        Back to Home
+      </button>
+    </div>
+  </div>
+
+  <!-- SCRIPT -->
+  <script>
+    const kartu = document.getElementById("kartu");
+    const halamanPict = document.getElementById("halamanPict");
+    const halamanGroup = document.getElementById("halamanGroup");
+    const halamanVideo = document.getElementById("halamanVideo");
+    const galeriFoto = document.getElementById("galeriFoto");
+    const galeriGroup = document.getElementById("galeriGroup");
+    const musik = document.getElementById("musikGaleri");
+    const videoPlayer = document.getElementById("videoPlayer");
+    let musikDimainkan = false;
+
+    /* FOTO INDIVIDU */
+    const dataFoto = [
+      { file: "1.jpg", nama: "Arkan", quote: "Bersyukur atas apa yang ada, berjuang untuk yang lebih baik." },
+      { file: "2.png", nama: "Fachri", quote: "Berani untuk mencoba, percaya pada diri sendiri." },
+      { file: "3.jpg", nama: "Cay", quote: "Hidup adalah petualangan, nikmatilah setiap detiknya." },
+      { file: "4.jpg", nama: "Cia", quote: "Kesulitan adalah ujian, kuatkanlah hatimu." },
+      { file: "5.png", nama: "Deffy", quote: "Tetap rendah hati, tetapi tetap berani bermimpi besar." },
+      { file: "6.jpg", nama: "Dwika", quote: "Jadilah cahaya di dalam kegelapan." },
+      { file: "7.jpg", nama: "Edi", quote: "Tidak ada kesuksesan tanpa perjuangan." },
+      { file: "8.jpg", nama: "Fadli", quote: "Jadilah dirimu sendiri, karena kamu adalah unik." },
+      { file: "9.jpg", nama: "Faiz", quote: "Kebahagiaan adalah pilihan, pilihlah untuk bahagia." },
+      { file: "10.jpg", nama: "Felix", quote: "Jangan menyerah, karena setiap kegagalan adalah pembelajaran." },
+      { file: "11.jpg", nama: "Haikal", quote: "Bersabarlah, karena terkadang hal terbaik membutuhkan waktu." },
+      { file: "12.jpg", nama: "Irsyad", quote: "Berbuat baik, tanpa mengharapkan balasan." },
+      { file: "13.jpg", nama: "Zahra", quote: "Lebih baik mencoba dan gagal, daripada tidak mencoba sama sekali." },
+      { file: "14.jpg", nama: "Jelika", quote: "Berpikir positif, bersikap positif, hasilnya juga akan positif." },
+      { file: "15.jpg", nama: "Adrian", quote: "Berterima kasih pada masa lalu, menantikan masa depan yang cerah." },
+      { file: "16.jpg", nama: "Lia", quote: "Jadilah dirimu yang terbaik, biarkan dunia melihatnya." },
+      { file: "17.jpg", nama: "Lutfi", quote: "Jangan takut untuk berbeda, keunikanmu adalah kekuatanmu." },
+      { file: "18.jpg", nama: "Miftah", quote: "Lakukan apa yang membuatmu bahagia, karena hidup hanya sekali." },
+      { file: "19.jpg", nama: "Nita", quote: "Bersyukur atas setiap kesempatan, jadikanlah itu berarti." },
+      { file: "20.jpg", nama: "Nopal", quote: "Buatlah impianmu menjadi kenyataan." },
+      { file: "21.jpg", nama: "Rapi", quote: "Lihatlah kebaikan di setiap orang, dan berikan kebaikan pada setiap orang." },
+      { file: "22.jpg", nama: "Rasya", quote: "Dalam setiap kegelapan, tetaplah memancarkan cahaya." },
+      { file: "23.png", nama: "Rian", quote: "Jaga hatimu, karena dari situlah segalanya bermula." },
+      { file: "24.jpg", nama: "Roro", quote: "Lakukan yang terbaik, dan biarkan Tuhan yang mengurus sisanya." },
+      { file: "25.jpg", nama: "Satria", quote: "Jadilah pribadi yang memberi inspirasi pada orang lain." },
+      { file: "26.jpg", nama: "Syahidan", quote: "Kesuksesan bukanlah akhir dari perjalanan, tetapi awal dari yang baru." },
+      { file: "27.jpg", nama: "Umar", quote: "Buatlah setiap hari menjadi spesial, karena kamu pantas mendapatkannya." },
+      { file: "28.png", nama: "Vesia", quote: "Jangan biarkan masalah menghalangi langkahmu menuju impian." },
+      { file: "29.jpg", nama: "Nopal", quote: "Sebarkan kebaikan, dan kebaikan akan kembali padamu." }
+    ];
+
+    /* FOTO BARENGAN */
+    const dataGroup = [
+      { file: "a1.jpg", caption: "Ujian kalkulus terakhir, Finally done 😭✊" },
+      { file: "a2.jpg", caption: "Makrab kelas 24-01 🫶" },
+      { file: "a3.jpg", caption: "Batik Days ✨" },
+      { file: "a4.jpg", caption: "Batik Days jilid 2 🤍" },
+      { file: "a5.jpg", caption: "Kumpul angkatan 😎🔥" },
+      { file: "a6.jpg", caption: "Lomba basket kampus 🏀🔥" },
+      { file: "a7.jpg", caption: "Random but happy 😆" },
+      { file: "a8.jpg", caption: "Angkatan goals 🖤" },
+    ];
+
+    function mulaiMusik() {
+      if (!musikDimainkan) {
+        musik.volume = 0.2;
+        musik.play().catch(() => {});
+        musikDimainkan = true;
+      }
+    }
+
+    function tampilkanPict() {
+      document.body.style.overflow = "auto";
+      kartu.classList.add("hidden");
+      halamanGroup.classList.add("hidden");
+      halamanVideo.classList.add("hidden");
+      halamanPict.classList.remove("hidden");
+      renderGallery();
+      mulaiMusik();
+    }
+
+    function tampilkanGroup() {
+      document.body.style.overflow = "auto";
+      kartu.classList.add("hidden");
+      halamanPict.classList.add("hidden");
+      halamanVideo.classList.add("hidden");
+      halamanGroup.classList.remove("hidden");
+      renderGroup();
+      mulaiMusik();
+    }
+
+    function tampilkanVideo() {
+      document.body.style.overflow = "auto";
+      kartu.classList.add("hidden");
+      halamanPict.classList.add("hidden");
+      halamanGroup.classList.add("hidden");
+      halamanVideo.classList.remove("hidden");
+      mulaiMusik();
+    }
+
+    function tampilkanKartu() {
+      document.body.style.overflow = "hidden";
+      halamanPict.classList.add("hidden");
+      halamanGroup.classList.add("hidden");
+      halamanVideo.classList.add("hidden");
+      kartu.classList.remove("hidden");
+    }
+
+    function renderGallery() {
+      galeriFoto.innerHTML = "";
+      dataFoto.forEach(item => {
+        galeriFoto.innerHTML += `
+          <div class="bg-white rounded-lg shadow p-4 text-center">
+            <img src="${item.file}" class="rounded-lg mb-3 w-full">
+            <h3 class="font-bold text-rose-800">${item.nama}</h3>
+            <p class="italic text-gray-600 text-sm">"${item.quote}"</p>
+          </div>
+        `;
+      });
+    }
+
+    function renderGroup() {
+      galeriGroup.innerHTML = "";
+      dataGroup.forEach(item => {
+        galeriGroup.innerHTML += `
+          <div class="bg-white rounded-lg shadow p-4 text-center">
+            <img src="${item.file}" class="rounded-lg mb-3 w-full">
+            <p class="italic text-gray-600 text-sm">"${item.caption}"</p>
+          </div>
+        `;
+      });
+    }
+
+    function fadeVolume(target) {
+      const step = 0.02;
+      const interval = setInterval(() => {
+        if (Math.abs(musik.volume - target) < step) {
+          musik.volume = target;
+          clearInterval(interval);
+        } else {
+          musik.volume += musik.volume < target ? step : -step;
+        }
+      }, 40);
+    }
+
+    videoPlayer.addEventListener("play", () => fadeVolume(0.03));
+    videoPlayer.addEventListener("pause", () => fadeVolume(0.2));
+    videoPlayer.addEventListener("ended", () => fadeVolume(0.2));
+  </script>
+
+</body>
+</html>
